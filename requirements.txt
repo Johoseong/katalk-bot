@@ -1,13 +1,28 @@
-langchain-mcp-adapters
-langchain-core
-
-fastapi==0.109.0
-uvicorn[standard]==0.27.0
-langchain==0.1.6
-langchain-anthropic==0.0.1
-langchain-openai==0.0.5
+# Core Framework
+fastapi==0.124.0
+uvicorn==0.38.0
 python-dotenv==1.0.0
-pydantic==2.5.3
-httpx==0.26.0
-redis==5.0.1
+
+# LangChain and AI
+langchain==1.1.2
+langchain-core==1.1.1
+langchain-anthropic==1.2.0
+langchain-openai==1.1.0
+langchain-community==0.0.20
+langchain-mcp-adapters==0.1.14
+
+# Anthropic SDK
+anthropic==0.75.0
+
+# Data Validation
+pydantic==2.12.5
+pydantic-settings==2.12.0
+
+# HTTP Client
+httpx==0.28.1
+
+# Database
 sqlalchemy==2.0.25
+
+# Cache (optional, remove if not used)
+redis==5.0.1
