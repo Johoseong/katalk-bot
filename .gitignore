@@ -20,3 +20,6 @@ ENV/
 *.db
 *.log
 data/
+
+# MCP Server (cloned during build)
+kakao-bot-mcp-server/

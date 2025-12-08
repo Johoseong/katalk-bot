@@ -97,6 +97,100 @@ uvicorn main:app --reload --port=9000
 
 서버가 실행되면 `http://localhost:9000`에서 접근 가능합니다.
 
+## Render로 배포하기
+
+### 배포 준비
+
+이 프로젝트는 Render에 배포할 수 있도록 설정되어 있습니다. 배포 시 MCP 서버가 자동으로 클론되고 설정됩니다.
+
+### 배포 방법
+
+#### 1. Render 계정 준비
+
+1. [Render](https://render.com/)에 가입 또는 로그인
+2. 대시보드에서 "New +" 클릭 > "Web Service" 선택
+
+#### 2. GitHub 저장소 연결
+
+1. GitHub 저장소 연결 (이 저장소 선택)
+2. 다음 설정 확인:
+   - **Name**: `katalk-bot` (원하는 이름)
+   - **Runtime**: `Python 3`
+   - **Build Command**: `./build.sh`
+   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
+#### 3. 환경 변수 설정
+
+Render 대시보드에서 다음 환경 변수를 추가하세요:
+
+**필수 환경 변수:**
+```
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+OPENAI_API_KEY=your_openai_api_key_here (선택사항)
+KAKAO_MCP_SERVER_PATH=./kakao-bot-mcp-server
+DEBUG=False
+```
+
+**자동 설정되는 변수:**
+- `PORT`: Render가 자동으로 설정
+- `PYTHON_VERSION`: render.yaml에서 3.10.0으로 설정됨
+
+#### 4. 배포 시작
+
+1. "Create Web Service" 클릭
+2. 빌드 로그를 확인하며 대기
+3. 배포 완료 후 제공되는 URL로 접근
+
+#### 5. Kakao Developers 설정 업데이트
+
+배포 후 Kakao Developers에서 Redirect URI를 추가해야 합니다:
+
+1. [Kakao Developers](https://developers.kakao.com/) 로그인
+2. 앱 선택 > **Kakao 로그인** > **Redirect URI**
+3. Render에서 제공한 URL 추가:
+   ```
+   https://your-app-name.onrender.com/code
+   ```
+
+### render.yaml을 사용한 자동 배포
+
+프로젝트 루트의 `render.yaml` 파일로 자동 배포 설정:
+
+1. Render 대시보드에서 "New +" > "Blueprint"
+2. GitHub 저장소 연결
+3. `render.yaml` 자동 감지 및 적용
+4. 환경 변수만 입력하면 배포 완료
+
+### 배포 후 확인
+
+```bash
+# 배포된 API 테스트
+curl "https://your-app-name.onrender.com/chat?query=안녕하세요"
+```
+
+### 주의사항
+
+1. **무료 플랜 제한:**
+   - 15분간 요청이 없으면 서버 sleep
+   - 첫 요청 시 cold start (30초~1분 소요)
+   - 월 750시간 무료
+
+2. **OAuth 인증 문제:**
+   - 배포 후 처음 카카오톡 메시지 전송 시도 시 OAuth 인증 필요
+   - 로컬에서 인증한 토큰은 배포 환경에서 사용 불가
+   - Render 환경에서 별도 인증 필요 (현재 MCP 서버 구조상 제한 있음)
+
+3. **데이터베이스:**
+   - SQLite는 휘발성 스토리지 사용
+   - 재배포 시 데이터 손실 가능
+   - 프로덕션에서는 PostgreSQL 권장
+
+### 업그레이드 옵션
+
+무료 플랜의 제한이 있다면 유료 플랜 고려:
+- **Starter Plan ($7/month)**: Sleep 없음, 더 많은 리소스
+- **Standard Plan ($25/month)**: 더 많은 CPU/메모리
+
 ## API 사용법
 
 ### 채팅 엔드포인트
@@ -133,13 +227,16 @@ curl "http://localhost:9000/chat?query=나에게 카카오톡으로 '테스트 �
 ```
 katalk-bot/
 ├── app/
-│   └── main.py           # FastAPI 앱 및 MCP 클라이언트 설정
-├── venv/                 # 가상환경 (git에서 제외)
-├── .env                  # 환경 변수 (git에서 제외)
-├── .env.example          # 환경 변수 템플릿
+│   └── main.py                  # FastAPI 앱 및 MCP 클라이언트 설정
+├── venv/                        # 가상환경 (git에서 제외)
+├── kakao-bot-mcp-server/        # MCP 서버 (배포 시 자동 클론, git에서 제외)
+├── .env                         # 환경 변수 (git에서 제외)
+├── .env.example                 # 환경 변수 템플릿
 ├── .gitignore
-├── requirements.txt      # Python 의존성
-├── setup_project.sh      # 설정 스크립트
+├── build.sh                     # Render 빌드 스크립트
+├── render.yaml                  # Render 배포 설정
+├── requirements.txt             # Python 의존성
+├── setup_project.sh             # 로컬 설정 스크립트
 └── README.md
 ```
 
