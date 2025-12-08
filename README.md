@@ -165,7 +165,9 @@ DEBUG=False
 
 ```bash
 # 배포된 API 테스트
-curl "https://your-app-name.onrender.com/chat?query=안녕하세요"
+curl -X POST "https://your-app-name.onrender.com/chat" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "안녕하세요"}'
 ```
 
 ### 주의사항
@@ -195,9 +197,21 @@ curl "https://your-app-name.onrender.com/chat?query=안녕하세요"
 
 ### 채팅 엔드포인트
 
+**Endpoint:** `POST /chat`
+
+**Request Body:**
+```json
+{
+  "query": "안녕하세요"
+}
+```
+
+**cURL 예시:**
 ```bash
-# GET 요청
-curl "http://localhost:9000/chat?query=안녕하세요"
+# POST 요청
+curl -X POST "http://localhost:9000/chat" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "안녕하세요"}'
 
 # 응답 예시
 {
@@ -214,12 +228,40 @@ curl "http://localhost:9000/chat?query=안녕하세요"
 }
 ```
 
+**Python 예시:**
+```python
+import requests
+
+response = requests.post(
+    "http://localhost:9000/chat",
+    json={"query": "안녕하세요"}
+)
+print(response.json())
+```
+
+**JavaScript 예시:**
+```javascript
+fetch('http://localhost:9000/chat', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    query: '안녕하세요'
+  })
+})
+.then(res => res.json())
+.then(data => console.log(data));
+```
+
 ### 카카오톡 메시지 전송
 
 에이전트에게 카카오톡 메시지 전송을 요청할 수 있습니다:
 
 ```bash
-curl "http://localhost:9000/chat?query=나에게 카카오톡으로 '테스트 메시지' 보내줘"
+curl -X POST "http://localhost:9000/chat" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "나에게 카카오톡으로 '\''테스트 메시지'\'' 보내줘"}'
 ```
 
 ## 프로젝트 구조

@@ -1,7 +1,7 @@
 import os
 from contextlib import asynccontextmanager
-from fastapi.params import Query
 from fastapi import FastAPI
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_mcp_adapters.client import MultiServerMCPClient
@@ -17,6 +17,18 @@ if not KAKAO_MCP_SERVER_PATH:
 # 전역 변수
 mcp_client = None
 agent = None
+
+
+# Request/Response 모델
+class ChatRequest(BaseModel):
+    query: str = Field(..., min_length=1, max_length=500, description="사용자의 채팅 메시지")
+
+    class Config:
+        json_schema_extra = {
+            "example": {
+                "query": "안녕하세요!"
+            }
+        }
 
 
 @asynccontextmanager
@@ -49,29 +61,24 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
-@app.get("/chat")
-async def chat(query: str = Query(..., min_length=3, max_length=200)):
+
+@app.post("/chat")
+async def chat(request: ChatRequest):
+    """
+    채팅 메시지를 처리하는 엔드포인트
+
+    Args:
+        request: ChatRequest 모델 (query 포함)
+
+    Returns:
+        agent의 응답 메시지
+    """
     response = await agent.ainvoke({
         "messages": [
             {
                 "role": "user",
-                "content": query
+                "content": request.query
             }
         ]
     })
-    return response
-
-
-# 동기 버전이 필요하면 (비권장)
-@app.get("/sync/chat")
-def sync_chat(query: str = Query(..., min_length=3, max_length=200)):
-    import asyncio
-    response = asyncio.run(agent.ainvoke({
-        "messages": [
-            {
-                "role": "user",
-                "content": query
-            }
-        ]
-    }))
     return response
