@@ -21,7 +21,7 @@ ANTHROPIC_API_KEY=your_anthropic_key_here
 
 # Server Config
 HOST=0.0.0.0
-PORT=8000
+PORT=9000
 DEBUG=True
 
 # Database
